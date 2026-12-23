@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Sinh Học 12 (Bài 5 – 9)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdfa;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header cố định -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-teal-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Tiêu đề -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-teal-200 shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 3c0 4 8 4 8 9s-8 5-8 9M16 3c0 4-8 4-8 9s8 5 8 9M9 7h6M9 17h6M7.5 12h9" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Trắc Nghiệm Sinh Học 12 (Bài 5 – 9)</h1>
+                    <p class="text-xs text-teal-600 font-medium" id="header-subtitle">Tổng hợp 54 câu • Công nghệ gene đến Tương tác gene</p>
+                </div>
+            </div>
+
+            <!-- Chế độ & Đồng hồ -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                    <button id="mode-practice-btn" onclick="switchMode('practice')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm">
+                        Luyện tập
+                    </button>
+                    <button id="mode-exam-btn" onclick="switchMode('exam')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Làm bài thi
+                    </button>
+                </div>
+
+                <div id="timer-box" class="hidden items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl font-mono text-sm font-bold shadow-sm">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="timer-display">45:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bộ lọc chủ đề -->
+        <div class="border-t border-slate-100 bg-slate-50/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="topic-filters"></div>
+        </div>
+
+        <!-- Thanh tiến độ -->
+        <div class="w-full h-1.5 bg-slate-100">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+        <!-- Màn hình tổng kết điểm số -->
+        <div id="result-banner" class="hidden mb-6 bg-white rounded-2xl border border-emerald-200 shadow-md p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex flex-col items-center justify-center shadow-lg shrink-0">
+                        <span id="result-score" class="text-2xl font-extrabold leading-none">0.0</span>
+                        <span class="text-[11px] font-medium opacity-90 mt-0.5">/ 10 điểm</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" id="result-title">Hoàn thành bài thi!</h2>
+                        <p class="text-sm text-slate-600 mt-1" id="result-summary">Bạn trả lời đúng 0/54 câu.</p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2 text-xs font-semibold">
+                            <span id="result-correct-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Đúng: 0</span>
+                            <span id="result-wrong-pill" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Sai: 0</span>
+                            <span id="result-blank-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Bỏ qua: 0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="retry-wrong-btn" onclick="retryWrongQuestions()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm">
+                        Làm lại câu sai
+                    </button>
+                    <button onclick="resetQuiz(false)" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition shadow-sm">
+                        Làm lại toàn bộ
+                    </button>
+                    <button onclick="resetQuiz(true)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        Xáo trộn & Làm lại
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Cột trái: Thẻ câu hỏi -->
+            <div class="lg:col-span-8 flex flex-col gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7">
+                    <!-- Thanh metadata câu hỏi -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="q-index-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-100">
+                                Câu 1 / 54
+                            </span>
+                            <span id="q-topic-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                Công nghệ gene
+                            </span>
+                        </div>
+                        <span id="q-status-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+                    </div>
+
+                    <!-- Nội dung câu hỏi -->
+                    <div id="question-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-4"></div>
+
+                    <!-- Hình ảnh / Sơ đồ SVG (Câu 54) -->
+                    <div id="question-media" class="mb-5"></div>
+
+                    <!-- Danh sách đáp án -->
+                    <div id="options-container" class="flex flex-col gap-3"></div>
+
+                    <!-- Giải thích đáp án -->
+                    <div id="explanation-box" class="hidden mt-5 p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 text-slate-800 text-sm leading-relaxed">
+                        <div class="flex items-center gap-2 font-bold text-emerald-800 mb-1">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Đáp án & Giải thích</span>
+                        </div>
+                        <p id="explanation-text"></p>
+                    </div>
+
+                    <!-- Nút điều hướng -->
+                    <div class="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="prev-btn" onclick="prevQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                            Câu trước
+                        </button>
+                        <button id="next-btn" onclick="nextQuestion()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                            Câu tiếp
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Bảng chọn câu hỏi nhanh (Question Palette) -->
+            <aside class="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-32">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-900">Bảng chọn câu hỏi</h3>
+                        <span id="answered-count" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">0/54 đã làm</span>
+                    </div>
+
+                    <!-- Chú thích -->
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-slate-500 mb-3 pb-3 border-b border-slate-100">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Đúng</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Sai</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-teal-500"></span>Đã chọn</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span>Chưa làm</span>
+                    </div>
+
+                    <!-- Lưới câu hỏi -->
+                    <div id="question-palette" class="grid grid-cols-7 sm:grid-cols-10 lg:grid-cols-6 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+
+                    <!-- Các nút thao tác -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-2">
+                        <button id="submit-exam-btn" onclick="openSubmitModal()" class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-sm font-bold shadow-md shadow-teal-200 transition">
+                            Nộp bài & Chấm điểm
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="resetQuiz(true)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Xáo trộn câu
+                            </button>
+                            <button onclick="resetQuiz(false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                                Làm lại
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Modal xác nhận nộp bài (không dùng confirm()) -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Xác nhận nộp bài?</h3>
+            <p id="submit-modal-text" class="text-sm text-slate-600 mb-5"></p>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    Hủy
+                </button>
+                <button onclick="submitExam()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition shadow-sm">
+                    Nộp bài ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200/80 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Ôn tập Sinh học 12 • Bài 5 – Bài 9 (54 câu hỏi chuẩn hóa có giải thích chi tiết)
+        </div>
+    </footer>
+
+    <script>
+        const TOPICS = [
+            "Tất cả",
+            "Công nghệ gene",
+            "Tách chiết DNA",
+            "Nhiễm sắc thể",
+            "Quy luật Mendel",
+            "Tương tác gene"
+        ];
+
+        const SNAIL_DIAGRAM_SVG = `
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 sm:p-4 overflow-x-auto">
+                <svg viewBox="0 0 680 230" class="w-full h-auto min-w-[540px] max-w-2xl mx-auto block" aria-label="Sơ đồ chuỗi phản ứng hóa sinh tạo màu sắc vỏ ốc">
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Nhánh trên: Đồng hợp aa & Allele A -->
+                    <text x="145" y="24" font-size="12" font-weight="600" fill="#b91c1c" text-anchor="middle">Đồng hợp aa</text>
+                    <path d="M 145 30 L 145 78 L 195 78" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <!-- Dấu X đỏ chặn Enzyme A -->
+                    <g stroke="#dc2626" stroke-width="3" stroke-linecap="round">
+                        <line x1="158" y1="68" x2="174" y2="88"/>
+                        <line x1="174" y1="68" x2="158" y2="88"/>
+                    </g>
+
+                    <text x="235" y="24" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">Allele A</text>
+                    <line x1="235" y1="30" x2="235" y2="62" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow)"/>
+                    <rect x="198" y="65" width="74" height="26" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+                    <text x="235" y="82" font-size="12" font-weight="700" fill="#115e59" text-anchor="middle">Enzyme A</text>
+                    <line x1="235" y1="91" x2="235" y2="128" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                    <!-- Nhánh trên: Đồng hợp bb & Allele B -->
+                    <text x="395" y="24" font-size="12" font-weight="600" fill="#b91c1c" text-anchor="middle">Đồng hợp bb</text>
+                    <path d="M 395 30 L 395 78 L 445 78" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <!-- Dấu X đỏ chặn Enzyme B -->
+                    <g stroke="#dc2626" stroke-width="3" stroke-linecap="round">
+                        <line x1="408" y1="68" x2="424" y2="88"/>
+                        <line x1="424" y1="68" x2="408" y2="88"/>
+                    </g>
+
+                    <text x="485" y="24" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">Allele B</text>
+                    <line x1="485" y1="30" x2="485" y2="62" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow)"/>
+                    <rect x="448" y="65" width="74" height="26" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+                    <text x="485" y="82" font-size="12" font-weight="700" fill="#115e59" text-anchor="middle">Enzyme B</text>
+                    <line x1="485" y1="91" x2="485" y2="128" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                    <!-- Chuỗi chất chính -->
+                    <rect x="65" y="118" width="72" height="32" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+                    <text x="101" y="138" font-size="13" font-weight="700" fill="#1e293b" text-anchor="middle">Chất I</text>
+
+                    <line x1="137" y1="134" x2="314" y2="134" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+                    <rect x="318" y="118" width="74" height="32" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+                    <text x="355" y="138" font-size="13" font-weight="700" fill="#1e293b" text-anchor="middle">Chất II</text>
+
+                    <line x1="392" y1="134" x2="564" y2="134" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+                    <rect x="568" y="118" width="76" height="32" rx="8" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+                    <text x="606" y="138" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Chất III</text>
+
+                    <!-- Minh họa 3 vỏ ốc -->
+                    <!-- Ốc 1: Trắng -->
+                    <g transform="translate(65, 162)">
+                        <path d="M12,26 C18,6 44,4 58,18 C64,24 62,36 46,36 C32,36 22,30 12,26 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+                        <path d="M24,18 C28,12 36,12 40,20" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                        <text x="36" y="54" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">Ốc vỏ trắng</text>
+                    </g>
+                    <!-- Ốc 2: Trắng -->
+                    <g transform="translate(319, 162)">
+                        <path d="M12,26 C18,6 44,4 58,18 C64,24 62,36 46,36 C32,36 22,30 12,26 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+                        <path d="M24,18 C28,12 36,12 40,20" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+                        <text x="36" y="54" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">Ốc vỏ trắng</text>
+                    </g>
+                    <!-- Ốc 3: Nâu -->
+                    <g transform="translate(570, 162)">
+                        <path d="M12,26 C18,6 44,4 58,18 C64,24 62,36 46,36 C32,36 22,30 12,26 Z" fill="#92400e" stroke="#451a03" stroke-width="1.5"/>
+                        <path d="M24,18 C28,12 36,12 40,20" fill="none" stroke="#fde68a" stroke-width="1.2"/>
+                        <text x="36" y="54" font-size="12" font-weight="700" fill="#78350f" text-anchor="middle">Ốc vỏ nâu</text>
+                    </g>
+                </svg>
+            </div>
+        `;
+
+        // Dữ liệu đầy đủ 54 câu hỏi
+        const BASE_QUESTIONS = [
+            // PHẦN 1: CÔNG NGHỆ GENE (11 câu)
+            { id: 1, topic: "Công nghệ gene", text: "Công nghệ gene là quy trình kỹ thuật sử dụng công nghệ nào sau đây để thay đổi kiểu gene và kiểu hình của sinh vật?", options: ["Enzyme giới hạn.", "DNA tái tổ hợp.", "Vector tạo dòng.", "Enzyme DNA polymerase."], correct: 1, explanation: "Công nghệ gene dựa trên nguyên lí tạo DNA tái tổ hợp để chuyển gene từ loài này sang loài khác." },
+            { id: 2, topic: "Công nghệ gene", text: "Phân tử DNA tái tổ hợp được tạo ra trong công nghệ gene bao gồm các thành phần chính nào sau đây?", options: ["Gene chuyển và DNA dùng làm vector.", "Plasmid và enzyme cắt giới hạn.", "Tế bào chủ và enzyme ligase.", "DNA khuôn và đoạn mồi RNA."], correct: 0, explanation: "DNA tái tổ hợp gồm đoạn DNA chứa gene cần chuyển gắn vào phân tử DNA làm thể truyền (vector)." },
+            { id: 3, topic: "Công nghệ gene", text: "Trong công nghệ gene, thể truyền là:", options: ["một phân tử DNA hoặc RNA", "virut hoặc plasmide", "virus hoặc vi khuẩn.", "vi khuẩn E.coli."], correct: 1, explanation: "Thể truyền (vector) thường là plasmid hoặc virus đã được cải biến." },
+            { id: 4, topic: "Công nghệ gene", text: "Trong kỹ thuật tạo DNA tái tổ hợp, enzyme nào sau đây có vai trò cắt mở vòng plasmid và cắt gene cần chuyển tại các vị trí xác định?", options: ["Enzyme DNA ligase.", "Enzyme DNA polymerase.", "Enzyme Restrictase.", "Enzyme RNA polymerase."], correct: 2, explanation: "Restrictase là enzyme cắt giới hạn, cắt DNA tại các trình tự nucleotide đặc hiệu." },
+            { id: 5, topic: "Công nghệ gene", text: "Restrictase và ligase tham gia vào công đoạn nào sau đây trong kĩ thuật chuyển gene?", options: ["Tách DNA nhiễm sắc thể của tế bào cho và tách DNA plasmid ra khỏi tế bào.", "Cắt, nối DNA của tế bào cho và DNA plasmit ở những điểm xác định tạo DNA tái tổ hợp.", "Chuyển DNA tái tổ hợp vào tế bào nhận.", "Tạo điều kiện cho gene đã ghép được biểu hiện."], correct: 1, explanation: "Restrictase cắt và ligase nối để tạo ra phân tử DNA tái tổ hợp." },
+            { id: 6, topic: "Công nghệ gene", text: "Theo nguyên lí tạo động vật biến đổi gene, gene chuyển được tiêm trực tiếp vào thành phần nào sau đây trước khi nhân tinh trùng và nhân trứng hòa nhập?", options: ["Tế bào chất của trứng.", "Nhân hợp tử.", "Tế bào phôi nang.", "Thể truyền plasmid."], correct: 1, explanation: "Trong phương pháp vi tiêm ở động vật, người ta tiêm trực tiếp gene cần chuyển vào nhân hợp tử (tiền nhân)." },
+            { id: 7, topic: "Công nghệ gene", text: "Trong phương pháp tạo thực vật biến đổi gene, thành phần nào sau đây được đưa trực tiếp vào tế bào thực vật (bằng súng bắn gene, vi tiêm hoặc dùng virus)?", options: ["Tế bào chủ.", "DNA tái tổ hợp.", "Enzyme restrictase.", "Enzyme ligase."], correct: 1, explanation: "DNA tái tổ hợp được đưa trực tiếp vào tế bào thực vật." },
+            { id: 8, topic: "Công nghệ gene", text: "Thành tựu nào sau đây là ứng dụng của công nghệ gene ở động vật?", options: ["Tạo giống lúa \"Lúa vàng\" có khả năng tổng hợp tiền chất Vitamin A trong hạt.", "Tạo giống bông chuyển gene mang gene từ vi khuẩn để tổng hợp độc tố chống sâu hại.", "Tạo cừu chuyển gene sản xuất protein antithrombin người tiết vào sữa dùng làm thuốc chống đông máu.", "Tạo chủng vi khuẩn E. coli mang gene tổng hợp hormone insulin của người."], correct: 2, explanation: "Cừu là động vật biến đổi gene tiết protein antithrombin người trong sữa." },
+            { id: 9, topic: "Công nghệ gene", text: "Thành tựu nào sau đây được tạo ra từ ứng dụng công nghệ gene ở động vật?<br>(1) Lúa \"Lúa vàng\" bổ sung gene tổng hợp tiền chất Vitamin A.<br>(2) Bông chuyển gene có gene lấy từ vi khuẩn tạo ra độc tố chống lại sâu hại.<br>(3) Cừu chuyển gene sản xuất protein antithrombin người tiết vào sữa dùng làm thuốc chống đông máu.<br>(4) Tạo giống ngô lai đơn năng suất cao bằng phương pháp lai giống truyền thống.<br>(5) Cá hồi chuyển gene mang gene quy định hormone sinh trưởng giúp tăng trưởng nhanh hơn.<br>(6) Cừu Dolly được tạo ra bằng phương pháp sinh sản vô tính (chuyển nhân tế bào tuyến vú).", options: ["1, 2", "3, 5", "4, 6", "1, 3, 4"], correct: 1, explanation: "(3) cừu chuyển gene và (5) cá hồi chuyển gene là thành tựu công nghệ gene ở động vật." },
+            { id: 10, topic: "Công nghệ gene", text: "Thành tựu nào sau đây được tạo ra từ ứng dụng công nghệ gene ở thực vật?<br>(1) Lúa \"Lúa vàng\" bổ sung gene tổng hợp tiền chất Vitamin A.<br>(2) Bông chuyển gene có gene lấy từ vi khuẩn tạo ra độc tố chống lại sâu hại.<br>(3) Cừu chuyển gene sản xuất protein antithrombin người tiết vào sữa dùng làm thuốc chống đông máu.<br>(4) Tạo giống ngô lai đơn năng suất cao bằng phương pháp lai giống truyền thống.<br>(5) Cá hồi chuyển gene mang gene quy định hormone sinh trưởng giúp tăng trưởng nhanh hơn.<br>(6) Cừu Dolly được tạo ra bằng phương pháp sinh sản vô tính (chuyển nhân tế bào tuyến vú).", options: ["1, 2", "3, 5", "4, 6", "1, 3, 4"], correct: 0, explanation: "(1) Lúa vàng và (2) Bông Bt là thành tựu công nghệ gene ở thực vật." },
+            { id: 11, topic: "Công nghệ gene", text: "Thành tựu nào sau đây không được tạo ra từ ứng dụng công nghệ gene?<br>(1) Lúa \"Lúa vàng\" bổ sung gene tổng hợp tiền chất Vitamin A.<br>(2) Bông chuyển gene có gene lấy từ vi khuẩn tạo ra độc tố chống lại sâu hại.<br>(3) Cừu chuyển gene sản xuất protein antithrombin người tiết vào sữa dùng làm thuốc chống đông máu.<br>(4) Tạo giống ngô lai đơn năng suất cao bằng phương pháp lai giống truyền thống.<br>(5) Cá hồi chuyển gene mang gene quy định hormone sinh trưởng giúp tăng trưởng nhanh hơn.<br>(6) Cừu Dolly được tạo ra bằng phương pháp sinh sản vô tính (chuyển nhân tế bào tuyến vú).", options: ["1, 2", "3, 5", "4, 6", "1, 3, 4"], correct: 2, explanation: "(4) lai giống truyền thống và (6) nhân bản vô tính không phải là công nghệ gene." },
+
+            // PHẦN 2: TÁCH CHIẾT DNA (5 câu)
+            { id: 12, topic: "Tách chiết DNA", text: "Quy trình tách chiết DNA từ tế bào gan gà gồm các bước: (1) Nghiền gan gà với nước lạnh và nước dứa; (2) Lọc dịch bỏ cặn; (3) Cho dung dịch nước rửa bát; (4) Bổ sung nước dứa chứa protease; (5) Rót cồn ethanol; (6) Thu tủa DNA. Nhận định nào sau đây là SAI?", options: ["Nước rửa bát được sử dụng nhằm hòa tan lớp lipid của màng sinh chất và màng nhân để giải phóng DNA.", "Nước dứa tươi cung cấp enzyme protease giúp phân cắt các chuỗi polypeptide bám quanh DNA.", "Việc rót từ từ cồn ethanol lạnh dọc theo thành ống nghiệm giúp các sợi DNA kết tủa và nổi lên trên lớp dịch chiết.", "Nên dùng đũa thủy tinh khuấy thật mạnh và nhanh tay trong lớp cồn ethanol để DNA nhanh chóng đứt gãy và kết tủa hoàn toàn."], correct: 3, explanation: "Chỉ nên khuấy thật nhẹ nhàng để thu sợi DNA, khuấy mạnh sẽ làm đứt gãy DNA." },
+            { id: 13, topic: "Tách chiết DNA", text: "Trong nguyên lí tách chiết DNA, lực cơ học được sử dụng với mục đích nào sau đây?", options: ["Hòa tan lớp lipid của màng tế bào.", "Phá vỡ màng tế bào và màng nhân.", "Phân giải các chuỗi polypeptide thành amino acid.", "Làm DNA kết tụ và ổn định cấu trúc."], correct: 1, explanation: "Nghiền (lực cơ học) giúp phá vỡ cấu trúc mô, màng tế bào và màng nhân." },
+            { id: 14, topic: "Tách chiết DNA", text: "Dung dịch tẩy rửa như nước rửa chén hoặc xà phòng được sử dụng trong quy trình tách chiết DNA nhằm:", options: ["Hòa tan lipid để phá hủy hoàn toàn cấu trúc màng sinh chất và màng nhân, giải phóng DNA.", "Phân cắt chuỗi polypeptide thành các amino acid đơn phân hoặc đoạn peptide nhỏ.", "Giúp kết tụ và ổn định cấu trúc DNA.", "Làm DNA kết tủa tạo thành các sợi màu trắng đục."], correct: 0, explanation: "Chất tẩy rửa hòa tan lớp phospholipid của màng sinh học." },
+            { id: 15, topic: "Tách chiết DNA", text: "Trong nước dứa tươi có chứa enzyme protease với vai trò gì trong quá trình tách chiết DNA?", options: ["Phá vỡ màng tế bào và màng nhân.", "Hòa tan lớp lipid cấu tạo nên màng sinh học.", "Phân cắt chuỗi polypeptide (protein histone) thành các amino acid hoặc đoạn peptide nhỏ.", "Giúp các phân tử DNA kết tủa lại thành các sợi màu trắng đục."], correct: 2, explanation: "Protease thủy phân protein histone liên kết với DNA giúp giải phóng DNA tinh sạch hơn." },
+            { id: 16, topic: "Tách chiết DNA", text: "Để tách DNA ra khỏi dịch chiết xuất sau khi đã loại bỏ các thành phần khác, người ta thường sử dụng hóa chất nào sau đây để làm DNA kết tủa?", options: ["Dung dịch muối NaCl bão hòa.", "Dung dịch nước rửa chén pha loãng.", "Nước dứa tươi chứa enzyme protease.", "Cồn ethanol."], correct: 3, explanation: "Cồn ethanol lạnh làm DNA kết tủa thành các sợi trắng đục." },
+
+            // PHẦN 3: NHIỄM SẮC THỂ (11 câu)
+            { id: 17, topic: "Nhiễm sắc thể", text: "Ở sinh vật nhân thực, nhiễm sắc thể (NST) có cấu trúc hóa học gồm các thành phần chính nào sau đây?", options: ["Phân tử DNA liên kết với protein (chủ yếu là histone).", "Phân tử RNA liên kết với protein non-histone.", "Phân tử DNA mạch đơn liên kết với lipid phức tạp.", "Phân tử DNA nhân vòng trần không liên kết với protein."], correct: 0, explanation: "NST sinh vật nhân thực gồm DNA xoắn kép liên kết với protein (chủ yếu là histone)." },
+            { id: 18, topic: "Nhiễm sắc thể", text: "Ở tế bào sinh vật nhân thực, nhiễm sắc thể đạt trạng thái co xoắn cực đại và có thể quan sát rõ nhất bằng kính hiển vi vào kỳ nào của quá trình phân bào?", options: ["Kỳ trung gian.", "Kỳ đầu.", "Kỳ giữa.", "Kỳ sau."], correct: 2, explanation: "Ở kỳ giữa, NST co xoắn cực đại nên có hình dạng đặc trưng và dễ quan sát nhất." },
+            { id: 19, topic: "Nhiễm sắc thể", text: "Trong cấu trúc siêu hiển vi của nhiễm sắc thể điển hình ở kỳ giữa quá trình phân bào, thành phần nào đóng vai trò là điểm gắn thoi phân bào giúp nhiễm sắc thể di chuyển về các cực của tế bào?", options: ["Vùng đầu mút.", "Tâm động.", "Trình tự khởi đầu sao chép.", "Các đoạn intron."], correct: 1, explanation: "Tâm động là vị trí gắn kết của NST với sợi tơ của thoi phân bào." },
+            { id: 20, topic: "Nhiễm sắc thể", text: "Vùng đầu mút của nhiễm sắc thể (NST) có chức năng quan trọng nào sau đây?", options: ["Làm điểm bám cho các tơ của thoi phân bào.", "Mang thông tin di truyền quy định cấu trúc chuỗi polypeptide.", "Bảo vệ NST, ngăn cản các nhiễm sắc thể dính vào nhau.", "Tổng hợp các phân tử RNA ribosome cho nhân tế bào."], correct: 2, explanation: "Đầu mút (telomere) giúp bảo vệ NST và làm cho các NST không dính vào nhau." },
+            { id: 21, topic: "Nhiễm sắc thể", text: "Đơn vị cấu trúc siêu hiển vi của nhiễm sắc thể ở sinh vật nhân thực là gì?", options: ["Sợi cơ bản.", "Nucleosome.", "Sợi nhiễm sắc.", "Chromatid."], correct: 1, explanation: "Nucleosome là đơn vị cấu trúc cơ bản của chất nhiễm sắc." },
+            { id: 22, topic: "Nhiễm sắc thể", text: "Mỗi nucleosome cấu tạo gồm 8 phân tử protein histone được quấn quanh bởi một đoạn DNA dài bao nhiêu cặp nucleotide?", options: ["146.", "200.", "100.", "310."], correct: 0, explanation: "Một đoạn DNA dài khoảng 146 cặp nucleotide quấn 1 ¾ vòng quanh khối 8 phân tử protein histone." },
+            { id: 23, topic: "Nhiễm sắc thể", text: "Trình tự nào sau đây phản ánh đúng các mức độ co xoắn tăng dần của nhiễm sắc thể ở sinh vật nhân thực?", options: ["Sợi cơ bản → Vùng xếp cuộn → Sợi nhiễm sắc → Chromatid.", "Sợi nhiễm sắc → Sợi cơ bản → Chromatid → Vùng xếp cuộn.", "Vùng xếp cuộn → Sợi cơ bản → Sợi nhiễm sắc → Chromatid.", "Sợi cơ bản → Sợi nhiễm sắc → Vùng xếp cuộn → Chromatid."], correct: 3, explanation: "10 nm (sợi cơ bản) → 30 nm (sợi nhiễm sắc) → 300 nm (vùng xếp cuộn) → 700 nm (chromatid)." },
+            { id: 24, topic: "Nhiễm sắc thể", text: "Đơn vị cấu trúc siêu hiển vi của nhiễm sắc thể ở sinh vật nhân thực có chiều ngang khoảng 100 Å (10 nm) được gọi là gì?", options: ["Sợi nhiễm sắc.", "Chuỗi nucleosome.", "Chromatid.", "Vùng xếp cuộn."], correct: 1, explanation: "Sợi cơ bản (chuỗi nucleosome) có đường kính khoảng 10 nm (100 Å)." },
+            { id: 25, topic: "Nhiễm sắc thể", text: "Đơn vị cấu trúc siêu hiển vi của nhiễm sắc thể ở sinh vật nhân thực có chiều ngang khoảng 700 nm được gọi là gì?", options: ["Sợi nhiễm sắc.", "Chuỗi nucleosome.", "Chromatid.", "Vùng xếp cuộn."], correct: 2, explanation: "Chromatid có đường kính khoảng 700 nm." },
+            { id: 26, topic: "Nhiễm sắc thể", text: "Vị trí xác định của một gene nằm trên nhiễm sắc thể được gọi là gì?", options: ["Allele.", "Locus.", "Nucleosome.", "Chromatid."], correct: 1, explanation: "Locus là vị trí xác định của gene trên NST." },
+            { id: 27, topic: "Nhiễm sắc thể", text: "Các trạng thái khác nhau của cùng một gene xuất hiện tại cùng một locus trên cặp nhiễm sắc thể tương đồng được gọi là gì?", options: ["Hệ gene.", "DNA tái tổ hợp.", "Allele.", "Vector tạo dòng."], correct: 2, explanation: "Allele là các trạng thái khác nhau của cùng một gene." },
+
+            // PHẦN 4: QUY LUẬT MENDEL (17 câu)
+            { id: 28, topic: "Quy luật Mendel", text: "Đối tượng chủ yếu được Mendel sử dụng trong các thí nghiệm lai giống để phát hiện ra các quy luật di truyền là gì?", options: ["Ruồi giấm.", "Đậu Hà Lan.", "Ngô (bắp).", "Vi khuẩn E. coli."], correct: 1, explanation: "Mendel sử dụng đậu Hà Lan (Pisum sativum) trong các thí nghiệm di truyền." },
+            { id: 29, topic: "Quy luật Mendel", text: "Theo học thuyết di truyền của Mendel, mỗi tính trạng của cơ thể sinh vật do yếu tố nào sau đây quy định?", options: ["Một allele duy nhất.", "Một cặp nhân tố di truyền.", "Một nhóm gene liên kết.", "Toàn bộ hệ gene của tế bào."], correct: 1, explanation: "Mỗi tính trạng do một cặp nhân tố di truyền (nay gọi là cặp allele) quy định." },
+            { id: 30, topic: "Quy luật Mendel", text: "Nội dung cơ bản của Quy luật phân li (Mendel) khẳng định các nhân tố di truyền trong tế bào tồn tại như thế nào?", options: ["Tồn tại hòa trộn vào nhau ở cơ thể con lai và không thể tách rời.", "Tồn tại riêng rẽ, không hòa trộn vào nhau và được truyền nguyên vẹn qua các giao tử.", "Luôn luôn phân li cùng nhau trong mọi quá trình phân bào nguyên phân.", "Chỉ tồn tại ở tế bào sinh dưỡng của giới cái mà không có ở giới đực."], correct: 1, explanation: "Các nhân tố di truyền tồn tại riêng rẽ, không hòa trộn vào nhau." },
+            { id: 31, topic: "Quy luật Mendel", text: "Để xác định một cá thể mang tính trạng trội là thuần chủng hay dị hợp, người ta thường dùng phương pháp nào sau đây?", options: ["Cho tự thụ phấn hoặc lai phân tích.", "Gây đột biến nhân tạo bằng tia UV.", "Nuôi cấy hạt phấn trong môi trường nhân tạo.", "Giải trình tự toàn bộ hệ gene ti thể."], correct: 0, explanation: "Dùng phép lai phân tích (lai với cá thể đồng hợp lặn) hoặc cho tự thụ phấn." },
+            { id: 32, topic: "Quy luật Mendel", text: "Theo quy luật phân li độc lập của Mendel, các cặp gene quy định các đặc điểm khác nhau sẽ chia về các giao tử như thế nào?", options: ["Phân chia độc lập, không phụ thuộc vào nhau.", "Luôn đi cùng nhau về một giao tử.", "Liên kết hoàn toàn giữa các gene trên cùng một nhiễm sắc thể.", "Chỉ di truyền ở cơ thể đực mà không có ở cơ thể cái."], correct: 0, explanation: "Các cặp gene phân li độc lập trong quá trình hình thành giao tử." },
+            { id: 33, topic: "Quy luật Mendel", text: "Phép lai nào sau đây được thấy trong phép lai phân tích?<br>I. Aa × aa; II. Aa × Aa; III. AA × aa; IV. AA × Aa; V. aa × aa.", options: ["I, III, V.", "I, III.", "II, III.", "I, IV, V."], correct: 1, explanation: "Lai phân tích là phép lai giữa cá thể mang tính trạng trội (AA hoặc Aa) với cá thể mang tính trạng lặn (aa)." },
+            { id: 34, topic: "Quy luật Mendel", text: "Ở cà chua, gene A quy định quả đỏ trội hoàn toàn so với gene a quy định quả vàng. Phép lai cho tỉ lệ kiểu hình 1 quả đỏ : 1 quả vàng là:", options: ["AA × aa", "AA × Aa", "Aa × aa", "Aa × Aa"], correct: 2, explanation: "Aa × aa cho 1 Aa (đỏ) : 1 aa (vàng)." },
+            { id: 35, topic: "Quy luật Mendel", text: "Bố mẹ đều bình thường về bệnh bạch tạng sinh ra 25% số con bị bệnh có kiểu gene aa. Kiểu gene của bố mẹ là:", options: ["aa × AA", "Aa × Aa", "aa × aa", "AA × Aa"], correct: 1, explanation: "Aa × Aa → 1 AA : 2 Aa : 1 aa (25% bị bệnh)." },
+            { id: 36, topic: "Quy luật Mendel", text: "Ở người gene b gây bệnh bạch tạng nằm trên NST thường. Một cặp vợ chồng đều bình thường mang gene gây bệnh thì xác suất để sinh đứa con đầu lòng là con trai không bệnh bạch tạng là:", options: ["1/4.", "3/4.", "1/8.", "3/8."], correct: 3, explanation: "Xác suất con không bệnh (B-) là 3/4, xác suất con trai là 1/2 → 3/4 × 1/2 = 3/8." },
+            { id: 37, topic: "Quy luật Mendel", text: "Ở đậu Hà Lan, allele A quy định hạt vàng trội hoàn toàn so với a (hạt xanh); allele B quy định vỏ trơn trội hoàn toàn so với b (vỏ nhăn). Hai cặp gene phân li độc lập. Phép lai nào cho đời con có tỉ lệ kiểu hình 9:3:3:1?", options: ["AaBb × aabb.", "AaBb × AaBb.", "Aabb × aaBb.", "AABB × aabb."], correct: 1, explanation: "AaBb × AaBb phân li độc lập cho tỉ lệ kiểu hình 9:3:3:1." },
+            { id: 38, topic: "Quy luật Mendel", text: "Ở một loài thực vật, xét hai cặp gene dị hợp nằm trên hai cặp NST thường phân li độc lập. Khi cho cây dị hợp 2 cặp gene tự thụ phấn (AaBb × AaBb), đời con thu được số kiểu gene tối đa là bao nhiêu?", options: ["3.", "4.", "9.", "16."], correct: 2, explanation: "Mỗi cặp Aa × Aa cho 3 kiểu gene → 3 × 3 = 9 kiểu gene." },
+            { id: 39, topic: "Quy luật Mendel", text: "Cho biết mỗi gene quy định một tính trạng, allele trội là trội hoàn toàn. Phép lai nào sau đây cho đời con có số loại kiểu hình tối đa nhiều nhất?", options: ["AaBb × aabb.", "AABB × aabb.", "aaBb × AABb.", "Aabb × aabb."], correct: 0, explanation: "A cho 2 × 2 = 4 kiểu hình; B cho 1; C cho 1 × 2 = 2; D cho 2 × 1 = 2." },
+            { id: 40, topic: "Quy luật Mendel", text: "Khi cho cây đậu Hà Lan dòng thuần chủng hạt vàng, vỏ trơn lai với dòng thuần chủng hạt xanh, vỏ nhăn, đời F1 thu được toàn hạt vàng, vỏ trơn. Nếu cho F1 lai phân tích thì tỉ lệ kiểu hình thu được là:", options: ["1:1:1:1.", "9:3:3:1.", "3:1.", "100% vàng, trơn."], correct: 0, explanation: "AaBb × aabb → 1:1:1:1." },
+            { id: 41, topic: "Quy luật Mendel", text: "Ở cà chua, A quy định thân cao, a thấp; B quy định quả đỏ, b vàng. Hai cặp gene PLĐL. Phép lai P: AaBb × Aabb tạo F1 có tỉ lệ thân thấp, quả vàng (aabb) chiếm bao nhiêu %?", options: ["12,5%.", "25,0%.", "37,5%.", "50%."], correct: 0, explanation: "aa = 1/4, bb = 1/2 → aabb = 1/4 × 1/2 = 1/8 = 12,5%." },
+            { id: 42, topic: "Quy luật Mendel", text: "Với phép lai giữa các kiểu gene AabbDd và AaBbDd, xác suất thu được kiểu hình A-B-D- là:", options: ["12,5%", "37,5%", "56,25%", "28,125%"], correct: 3, explanation: "A- = 3/4, B- = 1/2, D- = 3/4 → 3/4 × 1/2 × 3/4 = 9/32 = 28,125%." },
+            { id: 43, topic: "Quy luật Mendel", text: "Trong trường hợp các gene phân li độc lập và giảm phân bình thường, tỉ lệ kiểu gene AaBbDd thu được từ phép lai AaBbDd × AaBbdd là:", options: ["1/4.", "1/8.", "1/16.", "3/8."], correct: 1, explanation: "Aa = 1/2, Bb = 1/2, Dd = 1/2 → 1/2 × 1/2 × 1/2 = 1/8." },
+            { id: 44, topic: "Quy luật Mendel", text: "Cho biết giảm phân không đột biến, các gene PLĐL, trội hoàn toàn. Phép lai AaBbDd × AaBbDD cho đời con có tối đa:", options: ["18 loại kiểu gen và 4 loại kiểu hình.", "9 loại kiểu gen và 8 loại kiểu hình.", "18 loại kiểu gen và 18 loại kiểu hình.", "8 loại kiểu gen và 6 loại kiểu hình."], correct: 0, explanation: "Kiểu gene = 3 × 3 × 2 = 18; kiểu hình = 2 × 2 × 1 = 4." },
+
+            // PHẦN 5: TƯƠNG TÁC GENE (10 câu)
+            { id: 45, topic: "Tương tác gene", text: "Tương tác giữa các allele thuộc cùng một gene bao gồm các kiểu tương tác nào sau đây?", options: ["Trội không hoàn toàn và đồng trội.", "Tương tác bổ sung và tương tác cộng gộp.", "Trội hoàn toàn và át chế gene.", "Đồng trội và tương tác cộng gộp."], correct: 0, explanation: "Tương tác giữa các allele cùng gene gồm trội hoàn toàn, trội không hoàn toàn và đồng trội." },
+            { id: 46, topic: "Tương tác gene", text: "Hiện tượng tương tác giữa các allele của cùng một gene, trong đó một allele không át chế hoàn toàn sự biểu hiện của allele còn lại, dẫn tới thể dị hợp có kiểu hình trung gian là hiện tượng:", options: ["trội không hoàn toàn.", "trội hoàn toàn.", "đồng trội.", "gene đa allele."], correct: 0, explanation: "Đây là định nghĩa của hiện tượng trội không hoàn toàn." },
+            { id: 47, topic: "Tương tác gene", text: "Ở một loài thực vật, phép lai giữa cây hoa đỏ thuần chủng (A1A1) và cây hoa trắng thuần chủng (A2A2) thu được F1 có 100% cây hoa hồng (A1A2). Cho F1 tự thụ phấn thu được F2 có tỉ lệ kiểu hình là:", options: ["3 hoa đỏ : 1 hoa trắng.", "1 hoa đỏ : 1 hoa hồng : 2 hoa trắng.", "1 hoa đỏ : 2 hoa hồng : 1 hoa trắng.", "100% hoa hồng."], correct: 2, explanation: "A1A2 × A1A2 → 1 A1A1 (đỏ) : 2 A1A2 (hồng) : 1 A2A2 (trắng)." },
+            { id: 48, topic: "Tương tác gene", text: "Trường hợp cả hai allele khác nhau của cùng một gene đều biểu hiện kiểu hình riêng trên kiểu hình cơ thể thì kiểu tương tác này được gọi là:", options: ["trội hoàn toàn.", "đồng trội.", "trội không hoàn toàn.", "gene chịu ảnh hưởng môi trường."], correct: 1, explanation: "Ví dụ điển hình của đồng trội là nhóm máu AB ở người (IAIB)." },
+            { id: 49, topic: "Tương tác gene", text: "Ở người, nhóm máu do 1 gene có 3 allele IA, IB, IO quy định. Một cặp vợ chồng đều có nhóm máu AB (IAIB × IAIB). Xác suất để đứa con đầu lòng của họ là con gái mang nhóm máu A hoặc B chiếm tỉ lệ:", options: ["6,25%.", "12,5%.", "50%.", "25%."], correct: 3, explanation: "IAIB × IAIB → 1/4 IAIA (A), 2/4 IAIB (AB), 1/4 IBIB (B). Xác suất nhóm máu A hoặc B là 1/4 + 1/4 = 1/2. Xác suất con gái là 1/2 → 1/2 × 1/2 = 1/4 = 25%." },
+            { id: 50, topic: "Tương tác gene", text: "Hiện tượng nhiều gene cùng quy định một tính trạng được gọi là gì?", options: ["Hiện tượng đa hiệu của gene.", "Hiện tượng tương tác gene.", "Hiện tượng liên kết gene.", "Hiện tượng hoán vị gene."], correct: 1, explanation: "Nhiều gene không allele cùng tác động quy định một tính trạng gọi là tương tác gene." },
+            { id: 51, topic: "Tương tác gene", text: "Tương tác giữa các allele thuộc các gene khác nhau gồm các kiểu tương tác nào?", options: ["Trội không hoàn toàn và đồng trội.", "Sản phẩm của hai gen tương tác gián tiếp hoặc trực tiếp với nhau.", "Tương tác bổ sung và tương tác át chế giữa các allele cùng gene.", "Tương tác bổ sung và tương tác cộng gộp giữa các gene."], correct: 3, explanation: "Tương tác giữa các gene khác nhau (không allele) gồm tương tác bổ sung và tương tác cộng gộp." },
+            { id: 52, topic: "Tương tác gene", text: "Trong con đường chuyển hoá tạo ra màu sắc (ví dụ màu vỏ ốc do hai gene A và B quy định), khi sản phẩm của một gene bị mất chức năng hoặc không được tạo ra thì sẽ dẫn đến hiện tượng gì?", options: ["Không có nguyên liệu để cho sản phẩm của gene kia chuyển hoá.", "Làm tăng gấp đôi số lượng kiểu hình trội ở đời con.", "Các allele tự động thay đổi vị trí để bù đắp chức năng.", "Tạo ra kiểu hình trung gian hoàn toàn mới."], correct: 0, explanation: "Sản phẩm của gene trước là cơ chất/nguyên liệu cho enzyme của gene sau chuyển hóa." },
+            { id: 53, topic: "Tương tác gene", text: "Ở một loài thực vật, khi trong kiểu gene có cả gene A và gene B thì hoa có màu đỏ. Nếu chỉ có A hoặc chỉ có B thì hoa có màu vàng. Nếu không có A và B thì hoa có màu trắng. Kiểu gene của cây hoa trắng là:", options: ["AABB.", "AAbb.", "aaBB.", "aabb."], correct: 3, explanation: "Không có cả allele trội A và B tương ứng với kiểu gene đồng hợp lặn aabb." },
+            { id: 54, topic: "Tương tác gene", text: "Khi nghiên cứu sự di truyền màu sắc vỏ ốc (Physa heterostroha), xét 2 cặp gene phân li độc lập quy định các enzyme tham gia vào chuỗi phản ứng hóa sinh theo sơ đồ sau. Kiểu gene quy định ốc vỏ nâu là:", media: SNAIL_DIAGRAM_SVG, options: ["A-B-.", "A-bb.", "aaB-.", "aabb."], correct: 0, explanation: "Để tạo Chất III (vỏ nâu) cần đồng thời cả Enzyme A (allele A) và Enzyme B (allele B), tức kiểu gene A-B-." }
+        ];
+
+        // Trạng thái ứng dụng
+        let activeTopic = "Tất cả";
+        let questions = [...BASE_QUESTIONS];
+        let currentIndex = 0;
+        let mode = 'practice'; // 'practice' | 'exam'
+        let userAnswers = {}; // key: index trong mảng questions, value: option index
+        let examSubmitted = false;
+        let timerInterval = null;
+        let timeLeft = 45 * 60;
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+        function init() {
+            renderTopicFilters();
+            renderAll();
+        }
+
+        // Bộ lọc chủ đề
+        function renderTopicFilters() {
+            const container = document.getElementById('topic-filters');
+            container.innerHTML = '';
+            TOPICS.forEach(topic => {
+                const count = topic === "Tất cả" ? BASE_QUESTIONS.length : BASE_QUESTIONS.filter(q => q.topic === topic).length;
+                const isActive = topic === activeTopic;
+                const btn = document.createElement('button');
+                btn.className = isActive
+                    ? "px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-teal-600 text-white shadow-sm transition"
+                    : "px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:border-teal-300 hover:text-teal-700 transition";
+                btn.textContent = `${topic} (${count})`;
+                btn.onclick = () => selectTopic(topic);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectTopic(topic) {
+            activeTopic = topic;
+            renderTopicFilters();
+            resetQuiz(false);
+        }
+
+        function getFilteredBase() {
+            if (activeTopic === "Tất cả") return [...BASE_QUESTIONS];
+            return BASE_QUESTIONS.filter(q => q.topic === activeTopic);
+        }
+
+        // Chuyển đổi chế độ
+        function switchMode(newMode) {
+            if (mode === newMode) return;
+            mode = newMode;
+            const practiceBtn = document.getElementById('mode-practice-btn');
+            const examBtn = document.getElementById('mode-exam-btn');
+            const timerBox = document.getElementById('timer-box');
+            const submitBtn = document.getElementById('submit-exam-btn');
+
+            if (mode === 'practice') {
+                practiceBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm";
+                examBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                timerBox.classList.add('hidden');
+                timerBox.classList.remove('flex');
+                submitBtn.classList.add('hidden');
+                stopTimer();
+            } else {
+                examBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-teal-700 shadow-sm";
+                practiceBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                timerBox.classList.remove('hidden');
+                timerBox.classList.add('flex');
+                submitBtn.classList.remove('hidden');
+            }
+            resetQuiz(false);
+        }
+
+        // Đồng hồ đếm ngược
+        function startTimer() {
+            stopTimer();
+            timeLeft = 45 * 60;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function resetQuiz(shouldShuffle) {
+            const base = getFilteredBase();
+            questions = shouldShuffle ? shuffleArray(base) : base;
+            currentIndex = 0;
+            userAnswers = {};
+            examSubmitted = false;
+            document.getElementById('result-banner').classList.add('hidden');
+            if (mode === 'exam') {
+                document.getElementById('submit-exam-btn').classList.remove('hidden');
+                startTimer();
+            } else {
+                stopTimer();
+            }
+            renderAll();
+        }
+
+        function retryWrongQuestions() {
+            const wrongList = questions.filter((q, idx) => userAnswers[idx] !== q.correct);
+            if (wrongList.length === 0) return;
+            questions = wrongList;
+            currentIndex = 0;
+            userAnswers = {};
+            examSubmitted = false;
+            document.getElementById('result-banner').classList.add('hidden');
+            if (mode === 'exam') {
+                document.getElementById('submit-exam-btn').classList.remove('hidden');
+                startTimer();
+            }
+            renderAll();
+        }
+
+        function selectOption(optIdx) {
+            if (mode === 'exam' && examSubmitted) return;
+            userAnswers[currentIndex] = optIdx;
+            renderAll();
+        }
+
+        function goToQuestion(idx) {
+            currentIndex = idx;
+            renderAll();
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderAll();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderAll();
+            }
+        }
+
+        // Modal xác nhận nộp bài
+        function openSubmitModal() {
+            const answered = Object.keys(userAnswers).length;
+            const total = questions.length;
+            document.getElementById('submit-modal-text').textContent = answered < total
+                ? `Bạn đã làm ${answered}/${total} câu. Còn ${total - answered} câu chưa trả lời. Bạn vẫn muốn nộp bài?`
+                : `Bạn đã hoàn thành ${total}/${total} câu. Nhấn "Nộp bài ngay" để xem điểm và chi tiết đáp án.`;
+            document.getElementById('submit-modal').classList.remove('hidden');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
+        }
+
+        function submitExam() {
+            closeSubmitModal();
+            stopTimer();
+            examSubmitted = true;
+            document.getElementById('submit-exam-btn').classList.add('hidden');
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let blankCount = 0;
+
+            questions.forEach((q, idx) => {
+                if (userAnswers[idx] === undefined) blankCount++;
+                else if (userAnswers[idx] === q.correct) correctCount++;
+                else wrongCount++;
+            });
+
+            const score = ((correctCount / questions.length) * 10).toFixed(2);
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('result-summary').textContent = `Bạn đã trả lời đúng ${correctCount}/${questions.length} câu hỏi.`;
+            document.getElementById('result-correct-pill').textContent = `Đúng: ${correctCount}`;
+            document.getElementById('result-wrong-pill').textContent = `Sai: ${wrongCount}`;
+            document.getElementById('result-blank-pill').textContent = `Bỏ qua: ${blankCount}`;
+
+            const retryWrongBtn = document.getElementById('retry-wrong-btn');
+            if (wrongCount + blankCount > 0) {
+                retryWrongBtn.classList.remove('hidden');
+                retryWrongBtn.textContent = `Làm lại ${wrongCount + blankCount} câu sai/bỏ qua`;
+            } else {
+                retryWrongBtn.classList.add('hidden');
+            }
+
+            const titleEl = document.getElementById('result-title');
+            const ratio = correctCount / questions.length;
+            if (ratio >= 0.85) titleEl.textContent = "Xuất sắc! Bạn nắm rất vững kiến thức!";
+            else if (ratio >= 0.65) titleEl.textContent = "Làm tốt lắm! Tiếp tục phát huy nhé!";
+            else titleEl.textContent = "Cố gắng thêm chút nữa nhé! Xem lại giải thích bên dưới.";
+
+            document.getElementById('result-banner').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderAll();
+        }
+
+        function renderAll() {
+            const q = questions[currentIndex];
+            const selected = userAnswers[currentIndex];
+            const showFeedback = (mode === 'practice' && selected !== undefined) || (mode === 'exam' && examSubmitted);
+
+            document.getElementById('q-index-badge').textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+            document.getElementById('q-topic-badge').textContent = q.topic;
+
+            const statusBadge = document.getElementById('q-status-badge');
+            if (showFeedback) {
+                statusBadge.classList.remove('hidden');
+                if (selected === undefined) {
+                    statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+                    statusBadge.textContent = "Chưa trả lời";
+                } else if (selected === q.correct) {
+                    statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+                    statusBadge.textContent = "Chính xác";
+                } else {
+                    statusBadge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800";
+                    statusBadge.textContent = "Chưa đúng";
+                }
+            } else {
+                statusBadge.classList.add('hidden');
+            }
+
+            document.getElementById('question-text').innerHTML = q.text;
+            document.getElementById('question-media').innerHTML = q.media || '';
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, idx) => {
+                const isSelected = selected === idx;
+                const isCorrect = idx === q.correct;
+
+                let btnClasses = "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-start gap-3 ";
+                let labelClasses = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 transition-colors ";
+
+                if (showFeedback) {
+                    if (isCorrect) {
+                        btnClasses += "bg-emerald-50 border-emerald-500 text-emerald-950";
+                        labelClasses += "bg-emerald-500 text-white";
+                    } else if (isSelected && !isCorrect) {
+                        btnClasses += "bg-rose-50 border-rose-500 text-rose-950";
+                        labelClasses += "bg-rose-500 text-white";
+                    } else {
+                        btnClasses += "bg-slate-50 border-slate-200 text-slate-500 opacity-80";
+                        labelClasses += "bg-slate-200 text-slate-600";
+                    }
+                } else {
+                    if (isSelected) {
+                        btnClasses += "bg-teal-50 border-teal-500 text-teal-950 shadow-sm";
+                        labelClasses += "bg-teal-600 text-white";
+                    } else {
+                        btnClasses += "bg-white border-slate-200 hover:border-teal-300 hover:bg-teal-50/30 text-slate-800 cursor-pointer";
+                        labelClasses += "bg-slate-100 text-slate-600";
+                    }
+                }
+
+                const btn = document.createElement('button');
+                btn.className = btnClasses;
+                btn.onclick = () => selectOption(idx);
+                btn.innerHTML = `
+                    <span class="${labelClasses}">${OPTION_LABELS[idx]}</span>
+                    <span class="text-sm sm:text-base leading-snug pt-0.5">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            if (showFeedback) {
+                expBox.classList.remove('hidden');
+                const expContent = q.explanation ? q.explanation : "Xem lại kiến thức lý thuyết trong chủ đề này.";
+                document.getElementById('explanation-text').innerHTML = `<strong>Đáp án đúng: ${OPTION_LABELS[q.correct]}.</strong> ${expContent}`;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === questions.length - 1;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById('answered-count').textContent = `${answeredCount}/${questions.length} đã làm`;
+            document.getElementById('progress-bar').style.width = `${(answeredCount / questions.length) * 100}%`;
+
+            const palette = document.getElementById('question-palette');
+            palette.innerHTML = '';
+            questions.forEach((item, idx) => {
+                const ans = userAnswers[idx];
+                const isCurrent = idx === currentIndex;
+                let cls = "aspect-square rounded-lg text-xs font-bold flex items-center justify-center transition-all border ";
+
+                const showColor = (mode === 'practice' && ans !== undefined) || (mode === 'exam' && examSubmitted);
+
+                if (showColor) {
+                    if (ans === item.correct) cls += "bg-emerald-500 text-white border-emerald-600";
+                    else if (ans !== undefined) cls += "bg-rose-500 text-white border-rose-600";
+                    else cls += "bg-slate-100 text-slate-500 border-slate-200";
+                } else {
+                    if (ans !== undefined) cls += "bg-teal-500 text-white border-teal-600";
+                    else cls += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+                }
+
+                if (isCurrent) cls += " ring-2 ring-offset-1 ring-teal-500 scale-105";
+
+                const dot = document.createElement('button');
+                dot.className = cls;
+                dot.textContent = idx + 1;
+                dot.onclick = () => goToQuestion(idx);
+                palette.appendChild(dot);
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+```
